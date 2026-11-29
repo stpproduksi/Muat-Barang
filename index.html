@@ -185,7 +185,7 @@ function muatCari(kode){
   document.getElementById('scanInfo').textContent='No. Palet: '+kode;
   setMsg('Mencari '+kode+'...','');
   muatPilihNull();
-  fetch(WEBAPP_URL+'?action=muatCari&palet='+encodeURIComponent(kode))
+  fetch(WEBAPP_URL+'?action=muatCari&palet='+encodeURIComponent(kode)+'&_app=muat')
     .then(r=>r.json())
     .then(res=>{
       if(res&&res.ok&&res.item){ muatPilih(res.item); }
