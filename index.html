@@ -2,513 +2,507 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Muat & Terima Barang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUAT BARANG</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="logo-favicon.png">
-<link rel="apple-touch-icon" href="logo-192.png">
 <meta name="theme-color" content="#1D4E89">
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./service-worker.js');
-  });
-}
-</script>
+<link rel="icon" href="icon-192.png">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  body{font-family:Arial,sans-serif;background:#F3F4F6;margin:0;padding:12px;font-size:15px;color:#14181F}
-  h1{font-size:17px;margin:4px 0 10px}
-  nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
-  nav button{padding:10px 14px;border:0;border-radius:8px;background:#1D4E89;color:#fff;font-size:14px;font-weight:bold;white-space:nowrap;opacity:.75}
-  nav button.on{background:#F59E0B;color:#14181F;opacity:1}
-  .tab{display:none}.tab.on{display:block}
-  .card{background:#fff;border-radius:12px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0002}
-  .bad{color:#B91C1C;font-weight:bold}.ok{color:#157F3C;font-weight:bold}
-  input,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;font-size:15px;border:1px solid #ccc;border-radius:8px}
-  label{font-size:12px;color:#5B6472;font-weight:bold;text-transform:uppercase}
-  .btn{display:block;width:100%;padding:12px;margin-top:8px;border:0;border-radius:8px;background:#1D4E89;color:#fff;font-size:15px;font-weight:bold}
-  .btn:disabled{opacity:.5}
-  .btn.g{background:#157F3C}.btn.o{background:#fff;color:#1D4E89;border:1px solid #1D4E89}
-  .btn.k{background:#111827}
-  .r{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
-  .r b{font-family:monospace}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:6px 4px;border-bottom:1px solid #E3E6EA;text-align:left;vertical-align:middle}
-  th{font-size:10.5px;color:#5B6472;text-transform:uppercase}
-  td input{width:90px;padding:7px;font-size:14px;border:1px solid #E3E6EA;border-radius:6px;text-align:right;margin:0}
-  td input:disabled{background:#F3F4F6;color:#5B6472}
-  .plus{color:#157F3C;font-weight:700}.minus{color:#B91C1C;font-weight:700}
-  #infoBox{display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 12px;margin-bottom:12px;font-size:12.5px}
-  #catatanBox{font-size:12.5px;color:#8a5a00;margin-top:8px}
-  .manualRow{display:flex;gap:6px}
-  .manualRow input{flex:1;margin:0}
-  #login{position:fixed;inset:0;background:#F3F4F6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:99}
-  #login .logo-besar{width:180px;height:180px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0002;margin-bottom:12px}
-  #login h2{font-size:18px;margin:0 0 16px;color:#1D4E89}
-  #login input{max-width:260px;text-align:center;font-size:22px;letter-spacing:6px}
-  #login .btn{max-width:260px;width:100%}
-  #scanModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:98;padding:16px}
-  #scanBox{background:#fff;border-radius:12px;padding:12px;max-width:420px;margin:10% auto 0}
-  #reader{width:260px;height:260px;max-width:100%;margin:0 auto;overflow:hidden;border-radius:12px;background:#000;position:relative}
-  #reader video{width:100%!important;height:100%!important;object-fit:cover}
-  /* PRINT KITIR - gaya TF / EXT 58mm */
-  #printKitir{display:none}
+  :root{--bg:#F3F4F6;--card:#FFF;--ink:#14181F;--mute:#5B6472;--line:#E3E6EA;--accent:#1D4E89;--good:#157F3C;--bad:#B91C1C;}
+  *{box-sizing:border-box;}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:18px;margin:0;}
+  h1{font-size:16px;font-weight:800;margin:0 0 2px;} .sub{font-size:11px;color:var(--mute);margin-bottom:16px;}
+  #formCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:420px;margin:0 auto;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:5px;}
+  .field input,.field select{width:100%;padding:11px 12px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;}
+  .field input:disabled,.field select:disabled{background:#F3F4F6;color:var(--mute);}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(29,78,137,.15);}
+  #btnScan{width:100%;padding:14px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#111827;color:#fff;cursor:pointer;margin-bottom:8px;}
+  #btnScan:disabled{opacity:.5;cursor:not-allowed;}
+  .manualRow{display:flex;gap:6px;margin-bottom:6px;}
+  .manualRow input{flex:1;padding:10px 12px;font-size:14px;border:1px solid var(--line);border-radius:8px;}
+  #btnCari{padding:10px 14px;font-size:13px;font-weight:700;border:none;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;}
+  #btnCari:disabled{opacity:.5;}
+  #scanInfo{font-size:12px;color:var(--mute);margin:6px 0 12px;min-height:16px;}
+  #infoBox{display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:12.5px;}
+  #infoBox .r{display:flex;justify-content:space-between;padding:3px 0;gap:8px;}
+  #infoBox .r span:last-child{font-weight:700;font-family:'Roboto Mono',monospace;text-align:right;}
+  .btn{width:100%;padding:13px;font-size:14px;font-weight:700;border:none;border-radius:8px;color:#fff;cursor:pointer;margin-top:8px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  #btnSave{background:var(--accent);margin-top:4px;}
+  #btnShare{background:#25D366;}
+  #btnReset{background:#fff;color:var(--mute);border:1px solid var(--line);font-size:12.5px;padding:10px;}
+  #msg{font-size:12.5px;margin-top:10px;min-height:16px;}
+  #msg.ok{color:var(--good);font-weight:700;} #msg.bad{color:var(--bad);font-weight:700;}
+  #scanModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;padding:16px;}
+  #scanBox{background:#fff;border-radius:12px;padding:12px;max-width:420px;margin:10% auto 0;}
+
+  /* Kartu kitir */
+  #kitirCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:420px;margin:14px auto 0;}
+  #kitirCard .judul{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:8px;}
+  #sesiInfo{font-size:12.5px;color:var(--mute);margin-bottom:8px;}
+  #sesiTabel table,#rincianKitir table{width:100%;border-collapse:collapse;font-size:13px;}
+  #sesiTabel th,#sesiTabel td,#rincianKitir th,#rincianKitir td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;}
+  #sesiTabel .tot td,#rincianKitir .tot td{font-weight:700;border-bottom:none;}
+  #rincianKitir .noKit{font-weight:700;font-family:'Roboto Mono',monospace;margin:10px 0 4px;}
+  .btnRow{display:flex;gap:8px;}
+  .btnRow .btn{margin-top:8px;}
+  #btnTambah{background:#fff;color:var(--accent);border:1px solid var(--accent);}
+  #btnSelesai{background:#7C3AED;}
+  #btnCetak{background:var(--accent);display:none;}
+  #btnShareKitir{background:#25D366;display:none;}
+  #btnSesiBaru{background:#fff;color:var(--mute);border:1px solid var(--line);display:none;}
+  #rincianKitir{margin-top:6px;}
+
+  /* Area cetak: hanya tampil saat print */
+  #kitirPrint{display:none;text-align:center;padding:20px;}
+
   @media print{
-    body *{visibility:hidden}
-    #printKitir, #printKitir *{visibility:visible}
-    #printKitir{display:block!important;position:absolute;left:0;top:0;width:58mm;padding:2mm;font-family:monospace;font-size:11px;color:#000}
-    #printKitir .c{text-align:center}
-    #printKitir .b{font-weight:bold}
-    #printKitir .line{border-top:1px dashed #000;margin:4px 0}
-    #printKitir table{width:100%;font-size:11px;border-collapse:collapse}
-    #printKitir td{padding:1px 0;vertical-align:top}
+    body > *:not(#kitirPrint){display:none !important;}
+    #kitirPrint{display:block !important;}
   }
 </style>
 </head>
 <body>
+<h1>MUAT BARANG</h1>
+<div class="sub">Scan barcode No. Palet FG, atur Qty Muat, lalu Simpan. Data masuk ke sheet MUAT BARANG.</div>
 
-<div id="login">
-  <img src="logo-192.png" alt="Logo STP" class="logo-besar">
-  <h2>* STP *</h2>
-  <input id="pin" type="password" inputmode="numeric" placeholder="PIN" maxlength="8" onkeydown="if(event.key==='Enter')masukPin()">
-  <button class="btn" onclick="masukPin()">MASUK</button>
-  <div id="login_msg" class="bad" style="margin-top:10px"></div>
-</div>
-
-<h1>MUAT & TERIMA BARANG</h1>
-<nav>
-  <button id="nav_muat" onclick="tab('muat')">Muat Barang</button>
-  <button id="nav_terima" onclick="tab('terima')">Terima Barang</button>
-  <button class="btn o" onclick="location.reload()">Keluar</button>
-</nav>
-
-<!-- MUAT BARANG -->
-<section id="muat" class="tab">
-  <div class="card">
-    <div class="row2">
-      <div><label>Tanggal</label><input id="mTgl" type="date"></div>
-      <div><label>Shift</label>
-        <select id="mShift"><option value="">- pilih -</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
-      </div>
-    </div>
-    <button class="btn g" onclick="mBukaScan()">📷 Scan Barcode Palet</button>
-    <label style="margin-top:8px">atau ketik No. Palet (FG)</label>
-    <input id="mPalet" placeholder="contoh: FG-26/11/001" onkeydown="if(event.key==='Enter')mCari()">
-    <button class="btn" onclick="mCari()">CARI PALET</button>
-    <div id="mInfo" class="card" style="display:none">
-      <div class="r"><span>No. Palet</span><b id="miPalet">-</b></div>
-      <div class="r"><span>Produk</span><b id="miProduk">-</b></div>
-      <div class="r"><span>TF</span><b id="miTf">-</b></div>
-      <div class="r"><span>Qty produksi</span><b id="miQty">-</b></div>
-      <div class="r"><span>Sisa</span><b id="miSisa">-</b></div>
-      <div class="r"><span>Diproduksi</span><b id="miProd">-</b></div>
-    </div>
-    <div id="mForm" style="display:none">
-      <label>Qty muat (Box)</label>
-      <input id="mQty" type="number" step="1" inputmode="numeric">
-      <label>Nama Muat</label>
-      <input id="mNama" placeholder="nama petugas muat">
-      <label>Tujuan</label>
-      <input id="mTujuan" placeholder="opsional">
-      <label>Keterangan</label>
-      <input id="mKet" placeholder="opsional">
-      <button class="btn" style="background:#0f766e" id="mSaveSementara" onclick="mSimpanSementara()">+ Tambah Muatan / Simpan Sementara</button>
-    </div>
-    <button class="btn o" onclick="mKosongkan()">Kosongkan Form</button>
-    <div id="mMsg" style="margin-top:8px;font-size:13px"></div>
-
-    <!-- DAFTAR KITIR JALAN -->
-    <div id="mDaftarBox" class="card" style="display:none">
-  <b>Kitir Jalan: <span id="mDaftarKitir">-</span></b>
-  <div id="mDaftarIsi" style="font-size:13px;margin-top:6px"></div>
-  <div id="mDaftarTotal" style="font-size:13px;font-weight:bold;margin-top:6px"></div>
-  <button class="btn g" id="mSave" onclick="mSimpanSelesai()">✅ Selesai & Simpan Kitir</button>
-  <div style="font-size:12px;color:#5B6472;margin-top:6px">Klik ini kalau sudah tidak ada palet lagi yang mau dimuat ke Kitir ini.</div>
-</div>
-
-    <!-- HASIL SELESAI -->
-    <div id="mHasilBox" class="card" style="display:none;background:#f9fff9">
-      <b>Kitir Selesai: <span id="mHasilKitir">-</span></b><br>
-      <span id="mHasilIsi" style="font-size:13px"></span><br>
-      <button class="btn" style="background:#25D366" onclick="mShareWaMuat()">📲 Share WA Kitir</button>
-      <button class="btn k" onclick="mPrintKitirBT()">🖨️ Cetak Kitir - Bluetooth</button>
-      <button class="btn o" onclick="mPrintKitirKertas()">🖨️ Cetak Kitir - Kertas / PDF</button>
-      <button class="btn o" onclick="mKitirBaru()">🔄 Kitir Baru</button>
-      <div id="mPrintMsg" style="font-size:12px;margin-top:6px"></div>
+<div id="formCard">
+  <div class="row2">
+    <div class="field"><label>Tanggal</label><input type="date" id="fTanggal"></div>
+    <div class="field"><label>Shift</label>
+      <select id="fShift"><option value="">- pilih -</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
     </div>
   </div>
-</section>
 
-<!-- TERIMA BARANG -->
-<section id="terima" class="tab">
-  <div class="card">
-    <div style="font-size:12px;color:#5B6472;margin-bottom:8px">Scan barcode No. Kitir, isi qty yang diterima per palet, lalu simpan konfirmasi.</div>
-    <button class="btn k" onclick="bukaScan()">📷 Scan Barcode Kitir</button>
+  <button id="btnScan" type="button" onclick="muatBukaScan()">📷 Scan Barcode Palet</button>
+  <div class="manualRow">
+    <input type="text" id="fManual" placeholder="atau ketik No. Palet (barcode sobek)">
+    <button id="btnCari" type="button" onclick="muatCariManual()">CARI</button>
+  </div>
+  <div id="scanInfo"></div>
+
+  <div id="infoBox">
+    <div class="r"><span>No. Palet</span><span id="iPalet">-</span></div>
+    <div class="r"><span>Nama Produk</span><span id="iProduk">-</span></div>
+    <div class="r"><span>TF</span><span id="iTf">-</span></div>
+    <div class="r"><span>Qty Produksi</span><span id="iQty">-</span></div>
+    <div class="r"><span>Sisa Palet</span><span id="iSisa">-</span></div>
+    <div class="r"><span>Tgl Produksi</span><span id="iTglProd">-</span></div>
+    <div class="r"><span>Shift Produksi</span><span id="iShiftProd">-</span></div>
+    <div class="r"><span>Jam Produksi</span><span id="iJamProd">-</span></div>
+  </div>
+
+  <div class="row2">
+    <div class="field"><label>Qty Muat</label><input type="number" id="fQty" min="1"></div>
+    <div class="field"><label>Tujuan</label>
+      <select id="fTujuan">
+        <option value="">- pilih -</option>
+        <option value="CUSTOMER">CUSTOMER</option>
+        <option value="PANDAAN">PANDAAN</option>
+        <option value="KREBET">KREBET</option>
+        <option value="SENGON">SENGON</option>
+        <option value="PRODUKSI">PRODUKSI</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Keterangan</label><input type="text" id="fKet" placeholder="contoh: 25-15 muat ke SBY, sisa 10"></div>
+  <div class="field"><label>Nama Operator Muat</label><input type="text" id="fNamaMuat" placeholder="Nama operator muat"></div>
+
+  <button id="btnSave" class="btn" onclick="muatSimpan()">Simpan</button>
+  <button id="btnShare" class="btn" onclick="muatShareWa()" disabled>Share WA</button>
+  <button id="btnReset" class="btn" onclick="muatKosongkan()">Kosongkan Form</button>
+  <div id="msg"></div>
+</div>
+
+<!-- KARTU KITIR -->
+<div id="kitirCard">
+  <div class="judul">Kitir Pengiriman</div>
+  <div id="sesiInfo">Belum ada muatan di sesi ini.</div>
+  <div id="sesiTabel"></div>
+
+  <div class="btnRow" id="rowAwal">
+    <button id="btnTambah" class="btn" onclick="kitirTambahMuatan()">+ Tambah Muatan</button>
+    <button id="btnSelesai" class="btn" onclick="kitirSelesaiMuat()">Selesai Muat</button>
+  </div>
+
+  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+    <div class="judul">Cetak Ulang Kitir Lama</div>
     <div class="manualRow">
-      <input type="text" id="fKitir" placeholder="atau ketik No. Kitir" autocapitalize="characters">
-      <button class="btn" style="width:auto;margin-top:0;padding:10px 14px" onclick="cariKitirManual()">CARI</button>
+      <input type="text" id="fKitirCari" placeholder="ketik No. Kitir, misal KTR-20261105-001" autocapitalize="characters">
+      <button id="btnKitirCari" type="button" onclick="kitirCariLama()">CARI</button>
     </div>
-    <div id="scanInfo" style="font-size:12px;color:#5B6472;margin-top:6px;min-height:16px"></div>
-    <div id="msg" style="font-size:13px;margin-top:6px;min-height:16px"></div>
   </div>
-  <div id="area" class="card" style="display:none">
-    <div id="infoBox">
-      <div class="r"><span>No. Kitir</span><b id="iKitir">-</b></div>
-      <div class="r"><span>Tujuan</span><b id="iTujuan">-</b></div>
-      <div class="r"><span>Jumlah Palet</span><b id="iJml">-</b></div>
-    </div>
-    <table><thead id="thead"></thead><tbody id="tabel"></tbody></table>
-    <div id="catatanBox"></div>
-    <div style="margin-top:14px"><label>Nama Penerima</label><input type="text" id="fNama" placeholder="Nama penerima"></div>
-    <button id="btnSimpan" class="btn g" onclick="simpanTerima()">Simpan Konfirmasi</button>
-    <button id="btnBaru" class="btn o" style="display:none" onclick="kosongkanTerima()">Terima Kitir Lain</button>
-    <button class="btn wa" style="background:#25D366" onclick="terimaShareWa()">Share WA</button>
-  </div>
-</section>
+
+  <div id="rincianKitir"></div>
+  <button id="btnCetak" class="btn" onclick="kitirCetak()">Cetak Kitir</button>
+  <button id="btnShareKitir" class="btn" onclick="kitirShareWa()">Share WA Kitir</button>
+  <button id="btnSesiBaru" class="btn" onclick="kitirSesiBaru()">Selesai &amp; Mulai Sesi Baru</button>
+</div>
+
+<!-- AREA CETAK: barcode dan No. Kitir saja -->
+<div id="kitirPrint">
+  <svg id="barcodeKitir"></svg>
+  <div id="kitirNoTampil" style="font-size:22px;font-weight:700;margin-top:6px;"></div>
+</div>
 
 <div id="scanModal"><div id="scanBox">
-  <div style="font-weight:bold;text-align:center;margin-bottom:8px">Scan Barcode</div>
+  <div style="font-weight:800;text-align:center;margin-bottom:8px;">Scan Barcode Palet</div>
   <div id="reader"></div>
-  <button class="btn o" onclick="tutupScanSemua()">Tutup Kamera</button>
+  <button onclick="muatTutupScan()" style="width:100%;margin-top:10px;padding:11px;background:#fff;border:1px solid #ccc;border-radius:8px;">Tutup Kamera</button>
 </div></div>
 
-<!-- AREA PRINT KITIR -->
-<div id="printKitir"></div>
-
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
-var URL_EXEC = 'https://script.google.com/macros/s/AKfycbxp5L0rGdC0ki2M18YjNnylr0aAOXDLCzW5k84fJhT7aCkdlFrPeOY2tH0b75MMjDJh/exec';
-var KEY = '';
-var MENU_USER = [];
-var mItem = null;
-var kitirAktif = null;
-var itemsAktif = [];
-var html5QrCode = null;
-var mQr = null;
-/* KITIR MUAT */
-var muatKitir = null;
-var muatItems = [];
-var muatInfo = {};
+var WEBAPP_URL='https://script.google.com/macros/s/AKfycbxp5L0rGdC0ki2M18YjNnylr0aAOXDLCzW5k84fJhT7aCkdlFrPeOY2tH0b75MMjDJh/exec';
 
-var $ = function (id) { return document.getElementById(id); };
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function hariIni() { var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
-function jamHM() { var n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
-function fmtN(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
-function api(params) {
-  var q = new URLSearchParams(Object.assign({ k: KEY }, params));
-  return fetch(URL_EXEC + '?' + q.toString()).then(function (r) { return r.json(); });
-}
-function masukPin() {
-  var p = $('pin').value.trim();
-  if (!p) { $('login_msg').textContent = 'Masukkan PIN'; return; }
-  KEY = p;
-  api({ action: 'login' }).then(function (r) {
-    if (!r.ok) { KEY = ''; $('login_msg').textContent = r.error || 'PIN salah'; return; }
-    MENU_USER = r.menu;
-    $('nav_muat').style.display = MENU_USER.indexOf('muat') >= 0 ? '' : 'none';
-    $('nav_terima').style.display = MENU_USER.indexOf('terima') >= 0 ? '' : 'none';
-    $('login').style.display = 'none';
-    $('pin').value = '';
-    $('login_msg').textContent = '';
-    tab(MENU_USER.indexOf('muat') >= 0 ? 'muat' : 'terima');
-  }).catch(function (e) { KEY = ''; $('login_msg').textContent = 'Gagal: ' + e.message; });
-}
-function tab(id) {
-  document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('on', s.id === id); });
-  document.querySelectorAll('nav button[id^="nav_"]').forEach(function (b) { b.classList.toggle('on', b.id === 'nav_' + id); });
-  if (id === 'muat' && !$('mTgl').value) $('mTgl').value = hariIni();
-}
-function tutupScanSemua() { if (mQr) mTutupScan(); else tutupScan(); }
+var muatItem=null;
+var muatLast=null;
+var html5QrCode=null;
 
-/* ===== MUAT BARANG ===== */
-function mMsg(t, c) { $('mMsg').textContent = t; $('mMsg').className = c || ''; }
-function mBukaScan() {
-  $('scanModal').style.display = 'block';
-  mQr = new Html5Qrcode('reader');
-  mQr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 120 } },
-    function (decoded) { mTutupScan(); $('mPalet').value = String(decoded).trim(); mCari(); }, function () {})
-  .catch(function (e) { $('scanModal').style.display = 'none'; mQr = null; mMsg('Kamera gagal dibuka: ' + e, 'bad'); });
+var paletSesi=[];
+var kitirAktif=null;
+var kitirItems=[];   // rincian kitir yang sedang tampil (dari server), dipakai untuk cetak dan share ulang
+var SESI_KEY='muatSesiKitir';
+
+function setMsg(t,c){ var m=document.getElementById('msg'); m.textContent=t; m.className=c||''; }
+function tanggalHariIni(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function jamSekarang(){
+  var n=new Date();
+  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
 }
-function mTutupScan() {
-  $('scanModal').style.display = 'none';
-  if (mQr) { mQr.stop().then(function () { mQr.clear(); }).catch(function () {}); mQr = null; }
+function fmtTglIndo(iso){ var p=String(iso).split('-'); return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : iso; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function muatCari(kode){
+  kode=String(kode||'').trim();
+  if(!kode){ setMsg('No. Palet kosong','bad'); return; }
+  if(muatLast){ setMsg('Data sudah tersimpan. Tekan Kosongkan Form dulu.','bad'); return; }
+  document.getElementById('scanInfo').textContent='No. Palet: '+kode;
+  setMsg('Mencari '+kode+'...','');
+  muatPilihNull();
+  fetch(WEBAPP_URL+'?action=muatCari&palet='+encodeURIComponent(kode))
+    .then(r=>r.json())
+    .then(res=>{
+      if(res&&res.ok&&res.item){ muatPilih(res.item); }
+      else { setMsg((res&&res.error)||'No. Palet tidak ditemukan','bad'); }
+    })
+    .catch(e=>{ setMsg('Gagal mencari: '+e.message,'bad'); });
 }
-function mBtnLock(on){ var a=$('mSaveSementara'),b=$('mSave'); if(a) a.disabled=on; if(b) b.disabled=on; }
-function mCari() {
-  var palet = $('mPalet').value.trim();
-  if (!palet) { mMsg('No. Palet belum diisi', 'bad'); return; }
-  mMsg('Mencari...', '');
-  api({ action: 'muatCari', palet: palet }).then(function (res) {
-    if (!res.ok) {
-      mItem = null;
-      $('mInfo').style.display = 'none'; $('mForm').style.display = 'none';
-      mMsg(res.error || 'Palet tidak ditemukan', 'bad'); return;
-    }
-    mItem = res.item;
-    $('miPalet').textContent = mItem.palet;
-    $('miProduk').textContent = mItem.namaProduk;
-    $('miTf').textContent = mItem.tf;
-    $('miQty').textContent = fmtN(mItem.qty) + ' Box';
-    $('miSisa').textContent = fmtN(mItem.sisa) + ' Box';
-    $('miProd').textContent = mItem.tglProduksi + ' ' + mItem.jamProduksi + ' | Shift ' + mItem.shiftProduksi + ' | ' + mItem.namaProduksi;
-    $('mInfo').style.display = 'block'; $('mForm').style.display = 'block';
-    $('mQty').max = mItem.sisa; $('mQty').value = '';
-    $('mTujuan').disabled = !!muatKitir;
-    mBtnLock(false);
-    mMsg('Palet ditemukan. Isi qty muat lalu Simpan.', 'ok');
-  }).catch(function (e) { mMsg('Gagal mencari: ' + e.message, 'bad'); });
+function muatCariManual(){ muatCari(document.getElementById('fManual').value); }
+
+function muatPilih(it){
+  muatItem=it;
+  document.getElementById('iPalet').textContent=it.palet;
+  document.getElementById('iProduk').textContent=it.namaProduk;
+  document.getElementById('iTf').textContent=it.tf;
+  document.getElementById('iQty').textContent=it.qty;
+  document.getElementById('iSisa').textContent=it.sisa;
+  document.getElementById('iTglProd').textContent=it.tglProduksi;
+  document.getElementById('iShiftProd').textContent=it.shiftProduksi;
+  document.getElementById('iJamProd').textContent=it.jamProduksi;
+  document.getElementById('fQty').value=it.sisa;
+  document.getElementById('infoBox').style.display='block';
+  setMsg('Palet dipilih. Atur Qty Muat, isi operator, lalu Simpan.','ok');
 }
-/* Kitir dibuat di server, nomor masuk MUAT BARANG kolom L */
-function pastikanKitir(tgl,shift,tujuan){
-  if(muatKitir) return Promise.resolve(muatKitir);
-  return api({action:'save', payload:JSON.stringify({_app:'kitirbuat', tanggal:tgl, jam:jamHM(), shift:shift, tujuan:tujuan})})
-  .then(function(res){ if(!res.ok) throw new Error(res.error||'gagal membuat kitir'); muatKitir=res.kitir; return res.kitir; });
+function muatPilihNull(){
+  muatItem=null;
+  document.getElementById('infoBox').style.display='none';
 }
-function mRenderDaftar(){
-  if(!muatKitir || !muatItems.length){ $('mDaftarBox').style.display='none'; return; }
-  $('mDaftarBox').style.display='block';
-  $('mDaftarKitir').textContent=muatKitir;
-  var h='', tot=0;
-  muatItems.forEach(function(x,i){ tot+=Number(x.qty||0); h+=(i+1)+'. '+esc(x.palet)+' | '+esc(x.produk)+' | '+fmtN(x.qty)+' Box<br>'; });
-  $('mDaftarIsi').innerHTML=h;
-  $('mDaftarTotal').textContent='Total: '+muatItems.length+' palet | '+fmtN(tot)+' Box';
+
+function muatBukaScan(){
+  if(muatLast){ setMsg('Data sudah tersimpan. Tekan Kosongkan Form dulu.','bad'); return; }
+  document.getElementById('scanModal').style.display='block';
+  html5QrCode=new Html5Qrcode('reader');
+  html5QrCode.start(
+    {facingMode:'environment'},
+    {fps:10, qrbox:{width:280,height:120}},
+    function(decoded){ muatTutupScan(); muatCari(String(decoded).trim()); },
+    function(){}
+  ).catch(function(e){
+    document.getElementById('scanModal').style.display='none';
+    setMsg('Kamera gagal dibuka: '+e,'bad');
+  });
 }
-function mSimpan(mode){
-  var tgl = $('mTgl').value, shift = $('mShift').value;
-  var qty = parseFloat($('mQty').value), nama = $('mNama').value.trim();
-  var tujuan = $('mTujuan').value.trim();
-  if (!tgl) { mMsg('Tanggal belum diisi', 'bad'); return; }
-  if (!shift) { mMsg('Shift belum dipilih', 'bad'); return; }
-  if (!mItem) { mMsg('Cari palet dulu', 'bad'); return; }
-  if (isNaN(qty) || qty <= 0) { mMsg('Qty muat belum valid', 'bad'); return; }
-  if (qty > mItem.sisa) { mMsg('Qty melebihi sisa palet (' + fmtN(mItem.sisa) + ')', 'bad'); return; }
-  if (!nama) { mMsg('Nama muat belum diisi', 'bad'); return; }
-  if (!muatKitir && !tujuan) { mMsg('Tujuan belum diisi (dipakai untuk membuat kitir)', 'bad'); return; }
-  var jam=jamHM(), palet=mItem.palet, produk=mItem.namaProduk, sisa=0;
-  mBtnLock(true); mMsg('Menyimpan...','');
-  pastikanKitir(tgl,shift,tujuan).then(function(no){
-    return api({action:'save', payload:JSON.stringify({_app:'muat', tanggal:tgl, jam:jam, shift:shift, palet:palet, qty:qty, namaMuat:nama, tujuan:tujuan, keterangan:$('mKet').value.trim(), kitir:no})})
-    .then(function(res){ if(!res.ok) throw new Error(res.error||'gagal simpan muat'); sisa=res.sisa; return no; });
-  }).then(function(no){
-    return api({action:'save', payload:JSON.stringify({_app:'kitirtambah', kitir:no, tanggal:tgl, jam:jam, shift:shift, palet:palet, produk:produk, qty:qty, namaMuat:nama})})
-    .then(function(r2){ if(!r2.ok) throw new Error(r2.error||'gagal masuk kitir'); return no; });
-  }).then(function(no){
-    mBtnLock(false);
-    muatInfo={kitir:no, tanggal:tgl, shift:shift, tujuan:tujuan, nama:nama, jam:jam};
-    muatItems.push({palet:palet, produk:produk, qty:qty});
-    mRenderDaftar();
-    mItem=null;
-    ['mPalet','mQty','mNama','mKet'].forEach(function(id){ $(id).value=''; });
-    $('mInfo').style.display='none'; $('mForm').style.display='none';
-    if(mode==='selesai'){
-      muatKitir=null;
-      $('mTujuan').disabled=false; $('mTujuan').value='';
-      $('mHasilKitir').textContent=no;
-      var tot=0; muatItems.forEach(function(x){ tot+=Number(x.qty||0); });
-      $('mHasilIsi').textContent=muatItems.length+' palet | '+fmtN(tot)+' Box | Tujuan: '+tujuan+' | Nama: '+nama;
-      $('mHasilBox').style.display='block';
-      $('mDaftarBox').style.display='none';
-      mMsg('✅ Kitir '+no+' selesai. Sisa palet: '+fmtN(sisa)+' Box. Bisa Share WA & Cetak Kitir.','ok');
-    } else {
-      $('mTujuan').disabled=true;
-      mMsg('✅ Tersimpan ke '+no+'. Sisa palet: '+fmtN(sisa)+' Box. Scan palet berikutnya.','ok');
-      $('mPalet').focus();
-    }
-  }).catch(function(e){ mBtnLock(false); mMsg('❌ '+e.message,'bad'); });
+function muatTutupScan(){
+  document.getElementById('scanModal').style.display='none';
+  if(html5QrCode){
+    html5QrCode.stop().then(function(){ html5QrCode.clear(); }).catch(function(){});
+    html5QrCode=null;
+  }
 }
-function mSimpanSementara(){ mSimpan('sementara'); }
-function mSimpanSelesai(){
-  if(!muatItems.length){
-    mMsg('Belum ada palet yang dimuat. Scan palet lalu klik Simpan Sementara dulu.','bad');
+
+function muatKunci(on){
+  ['fTanggal','fShift','fNamaMuat','fManual','fQty','fTujuan','fKet'].forEach(function(id){
+    document.getElementById(id).disabled=on;
+  });
+  document.getElementById('btnScan').disabled=on;
+  document.getElementById('btnCari').disabled=on;
+  document.getElementById('btnSave').disabled=on;
+}
+
+function muatSimpan(){
+  if(muatLast){ setMsg('Data sudah tersimpan. Tekan Kosongkan Form untuk input baru.','bad'); return; }
+  var tanggal=document.getElementById('fTanggal').value;
+  var shift=document.getElementById('fShift').value;
+  var namaMuat=document.getElementById('fNamaMuat').value.trim();
+  var qty=parseFloat(document.getElementById('fQty').value);
+  var tujuan=document.getElementById('fTujuan').value.trim();
+  var ket=document.getElementById('fKet').value.trim();
+
+  if(!tanggal){ setMsg('Tanggal belum diisi','bad'); return; }
+  if(!shift){ setMsg('Shift belum dipilih','bad'); return; }
+  if(!tujuan){ setMsg('Tujuan belum dipilih','bad'); return; }
+  if(!muatItem){ setMsg('Scan atau ketik No. Palet dulu','bad'); return; }
+  if(!namaMuat){ setMsg('Nama operator muat belum diisi','bad'); return; }
+  if(!(qty>0)){ setMsg('Qty muat harus lebih dari 0','bad'); return; }
+  if(qty>muatItem.sisa){ setMsg('Qty melebihi sisa palet ('+muatItem.sisa+')','bad'); return; }
+  if(kitirAktif){ setMsg('Kitir sudah dibuat. Cetak atau mulai sesi baru dulu.','bad'); return; }
+  if(paletSesi.length && paletSesi[0].tujuan!==tujuan){
+    setMsg('Tujuan harus sama dengan sesi ini ('+paletSesi[0].tujuan+'). Selesai Muat atau mulai sesi baru dulu.','bad');
     return;
   }
-  var no=muatInfo.kitir;
-  muatKitir=null;
-  $('mTujuan').disabled=false; $('mTujuan').value='';
-  $('mHasilKitir').textContent=no;
-  var tot=0; muatItems.forEach(function(x){ tot+=Number(x.qty||0); });
-  $('mHasilIsi').textContent=muatItems.length+' palet | '+fmtN(tot)+' Box | Tujuan: '+muatInfo.tujuan+' | Nama: '+muatInfo.nama;
-  $('mHasilBox').style.display='block';
-  $('mDaftarBox').style.display='none';
-  $('mForm').style.display='none';
-  $('mInfo').style.display='none';
-  mMsg('✅ Kitir '+no+' selesai. Bisa Share WA & Cetak Kitir.','ok');
-}
-function mKitirBaru(){
-  muatKitir=null; muatItems=[]; muatInfo={};
-  $('mHasilBox').style.display='none'; $('mDaftarBox').style.display='none';
-  $('mTujuan').disabled=false; $('mTujuan').value='';
-  mMsg('Kitir baru siap.','ok');
-}
-function mKosongkan() {
-  mItem = null;
-  ['mPalet', 'mQty', 'mNama', 'mKet'].forEach(function (id) { $(id).value=''; });
-  if(!muatKitir){ $('mTujuan').value=''; $('mTujuan').disabled=false; }
-  $('mInfo').style.display = 'none'; $('mForm').style.display = 'none';
-  $('mShift').value = ''; $('mTgl').value = hariIni();
-  mMsg('Form dikosongkan.', 'ok');
-  if(!muatKitir) $('mForm').style.display='none';
-}
-/* ===== SHARE WA MUAT ===== */
-function mShareWaMuat(){
-  if(!muatInfo.kitir || !muatItems.length){ mMsg('Belum ada Kitir yang tersimpan','bad'); return; }
-  var t='📦 MUAT BARANG\nNo. Kitir: '+muatInfo.kitir+'\nTanggal: '+muatInfo.tanggal+' | Shift '+muatInfo.shift+'\nTujuan: '+muatInfo.tujuan+'\nNama Muat: '+muatInfo.nama+'\n';
-  var total=0;
-  muatItems.forEach(function(x,i){ total+=Number(x.qty||0); t+=(i+1)+'. '+x.palet+' | '+x.produk+' | '+fmtN(x.qty)+' Box\n'; });
-  t+='Total: '+muatItems.length+' palet | '+fmtN(total)+' Box';
-  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
-}
-/* ===== PRINT KITIR - FORMAT TF / EXT 58mm ===== */
-function mBuildPrintHTML(){
-  var tot=0; muatItems.forEach(function(x){ tot+=Number(x.qty||0); });
-  var rows='';
-  muatItems.forEach(function(x,i){ rows+='<tr><td>'+(i+1)+'. '+esc(x.palet)+'<br><span style="font-size:10px">'+esc(x.produk)+'</span></td><td style="text-align:right">'+fmtN(x.qty)+'</td></tr>'; });
-  return '<div class="c b" style="font-size:14px">* STP *<br>MUAT BARANG</div>'
-    + '<div class="line"></div>'
-    + '<div><b>KITIR: '+esc(muatInfo.kitir)+'</b></div>'
-    + '<div>Tgl: '+esc(muatInfo.tanggal)+' | Shift '+esc(muatInfo.shift)+'</div>'
-    + '<div>Tujuan: '+esc(muatInfo.tujuan)+'</div>'
-    + '<div>Nama: '+esc(muatInfo.nama)+'</div>'
-    + '<div class="line"></div>'
-    + '<table><tr><td><b>PALET / PRODUK</b></td><td style="text-align:right"><b>BOX</b></td></tr>'+rows+'</table>'
-    + '<div class="line"></div>'
-    + '<div class="b">Total: '+muatItems.length+' palet | '+fmtN(tot)+' Box</div>'
-    + '<div class="line"></div>'
-    + '<div class="c" style="font-size:11px">** '+esc(muatInfo.kitir)+' **<br>Scan di Terima Barang</div>'
-    + '<br><br><div class="c">----------------</div><div class="c">Petugas Muat</div>';
-}
-function mPrintKitirKertas(){
-  if(!muatInfo.kitir || !muatItems.length){ mMsg('Belum ada Kitir','bad'); return; }
-  $('printKitir').innerHTML=mBuildPrintHTML();
-  window.print();
-}
-function mPrintKitirBT(){
-  if(!muatInfo.kitir || !muatItems.length){ mMsg('Belum ada Kitir','bad'); return; }
-  if(!navigator.bluetooth){ $('mPrintMsg').textContent='HP tidak support Web Bluetooth. Pakai Chrome Android, atau pakai Cetak Kertas.'; mPrintKitirKertas(); return; }
-  $('mPrintMsg').textContent='Pilih printer bluetooth...';
-  navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:[0xffe0, 0x18f0, '0000ffe0-0000-1000-8000-00805f9b34fb']})
-  .then(function(dev){ return dev.gatt.connect(); })
-  .then(function(server){ return server.getPrimaryService(0xffe0).catch(function(){ return server.getPrimaryService(0x18f0); }).then(function(svc){ return svc.getCharacteristics(); }); })
-  .then(function(chars){
-    var ch = chars.find(function(c){ return c.properties.writeWithoutResponse || c.properties.write; }) || chars[0];
-    var bytes=[];
-    var pushText=function(s){ var e=new TextEncoder().encode(s); for(var i=0;i<e.length;i++) bytes.push(e[i]); };
-    var push=function(arr){ for(var i=0;i<arr.length;i++) bytes.push(arr[i]); };
-    push([0x1B,0x40]); push([0x1B,0x61,0x01]); push([0x1B,0x45,0x01]); pushText('* STP *\nMUAT BARANG\n'); push([0x1B,0x45,0x00]);
-    push([0x1B,0x61,0x00]); pushText('--------------------------------\n');
-    push([0x1B,0x45,0x01]); pushText('KITIR: '+muatInfo.kitir+'\n'); push([0x1B,0x45,0x00]);
-    pushText('Tgl: '+muatInfo.tanggal+' | Shift '+muatInfo.shift+'\n');
-    pushText('Tujuan: '+muatInfo.tujuan+'\n');
-    pushText('Nama: '+muatInfo.nama+'\n');
-    pushText('--------------------------------\n');
-    var total=0;
-    muatItems.forEach(function(x,i){ total+=Number(x.qty||0); pushText((i+1)+'. '+x.palet+'\n'); pushText('   '+x.produk+' | '+fmtN(x.qty)+' Box\n'); });
-    pushText('--------------------------------\n');
-    push([0x1B,0x45,0x01]); pushText('Total: '+muatItems.length+' palet | '+fmtN(total)+' Box\n'); push([0x1B,0x45,0x00]);
-    pushText('\n');
-    push([0x1D,0x6B,0x49, muatInfo.kitir.length]); pushText(muatInfo.kitir);
-    pushText('\n\n\n');
-    var chunk=100, idx=0;
-    var kirim=function(){
-      if(idx>=bytes.length){ $('mPrintMsg').textContent='✅ Terkirim ke printer'; return; }
-      var part=new Uint8Array(bytes.slice(idx, idx+chunk)); idx+=chunk;
-      var p = ch.properties.writeWithoutResponse ? ch.writeValueWithoutResponse(part) : ch.writeValue(part);
-      return p.then(function(){ return new Promise(function(r){ setTimeout(r,80); }); }).then(kirim);
-    };
-    return kirim();
-  }).catch(function(e){ $('mPrintMsg').textContent='Gagal print BT: '+e.message+' - pakai Cetak Kertas.'; });
+
+  var payload={
+    _app:'muat', tanggal:tanggal, jam:jamSekarang(), shift:shift,
+    palet:muatItem.palet, tf:muatItem.tf, namaProduk:muatItem.namaProduk,
+    qty:qty, namaMuat:namaMuat, tujuan:tujuan, keterangan:ket,
+    jamProduksi:muatItem.jamProduksi, tglProduksi:muatItem.tglProduksi,
+    shiftProduksi:muatItem.shiftProduksi
+  };
+
+  var btn=document.getElementById('btnSave');
+  btn.disabled=true; setMsg('Menyimpan...','');
+
+  fetch(WEBAPP_URL+'?action=save&payload='+encodeURIComponent(JSON.stringify(payload)))
+    .then(r=>r.text())
+    .then(t=>{
+      var res;
+      try{ res=JSON.parse(t); }catch(e){ res={ok:false,error:'Respon server: '+t.slice(0,200)}; }
+      if(res&&res.ok){
+        muatLast=payload;
+        muatLast.sisaSetelah=res.sisa;
+        muatKunci(true);
+        document.getElementById('btnShare').disabled=false;
+        paletSesi.push({palet:payload.palet, tf:payload.tf, produk:payload.namaProduk, qty:qty, tujuan:tujuan});
+        kitirSimpanLokal();
+        kitirRenderSesi();
+        setMsg('✅ Tersimpan. Sisa palet: '+res.sisa+'. Tekan Share WA, lalu Tambah Muatan atau Selesai Muat.','ok');
+      } else {
+        btn.disabled=false;
+        setMsg('❌ Gagal: '+(res.error||'tidak diketahui'),'bad');
+      }
+    })
+    .catch(e=>{ btn.disabled=false; setMsg('❌ Gagal: '+e.message,'bad'); });
 }
 
-/* ===== TERIMA BARANG ===== */
-function setMsg(t, c) { $('msg').textContent = t; $('msg').className = c || ''; }
-function cariKitir(kode) {
-  kode = String(kode || '').trim().toUpperCase();
-  if (!kode) { setMsg('No. Kitir kosong', 'bad'); return; }
-  setMsg('Mencari ' + kode + '...', '');
-  $('scanInfo').textContent = 'No. Kitir: ' + kode;
-  api({ action: 'kitirCari', kitir: kode }).then(function (res) {
-    if (res && res.ok) { tampilKitir(res); }
-    else { $('area').style.display = 'none'; setMsg((res && res.error) || 'Kitir tidak ditemukan', 'bad'); }
-  }).catch(function (e) { setMsg('Gagal terhubung: ' + e.message, 'bad'); });
-}
-function cariKitirManual() { cariKitir($('fKitir').value); }
-function tampilKitir(res) {
-  kitirAktif = res.kitir; itemsAktif = res.items;
-  $('fKitir').value = res.kitir; $('area').style.display = 'block';
-  $('iKitir').textContent = res.kitir;
-  $('iTujuan').textContent = res.items[0] ? res.items[0].tujuan : '-';
-  $('iJml').textContent = res.items.length; $('infoBox').style.display = 'block';
-  var thead, tbody = '';
-  if (res.sudahTerima) {
-    thead = '<tr><th>Palet</th><th>Produk</th><th>Muat</th><th>Diterima</th><th>Status</th></tr>';
-    res.items.forEach(function (it) {
-      var cls = it.status === 'Diterima' ? 'plus' : 'minus';
-      tbody += '<tr><td>' + esc(it.palet) + '</td><td>' + esc(it.produk) + '</td><td>' + fmtN(it.qty) + '</td><td>' + fmtN(it.terima) + '</td><td class="' + cls + '">' + esc(it.status) + '</td></tr>';
-    });
-    $('catatanBox').innerHTML = ''; $('fNama').disabled = true;
-    $('btnSimpan').style.display = 'none'; $('btnBaru').style.display = 'block';
-    setMsg('Kitir ini sudah dikonfirmasi terima.', 'ok');
-  } else {
-    thead = '<tr><th>Palet</th><th>Produk</th><th>Muat</th><th>Diterima</th><th>Selisih</th></tr>';
-    res.items.forEach(function (it) {
-      tbody += '<tr><td>' + esc(it.palet) + '</td><td>' + esc(it.produk) + '</td><td>' + fmtN(it.qty) + '</td>' +
-        '<td><input type="number" step="any" min="0" id="in_' + it.row + '" oninput="hitungSelisih(' + it.row + ',' + Number(it.qty) + ')"></td>' +
-        '<td id="sel_' + it.row + '">-</td></tr>';
-    });
-    $('catatanBox').innerHTML = ''; $('fNama').disabled = false; $('fNama').value = '';
-    $('btnSimpan').style.display = 'block'; $('btnBaru').style.display = 'none';
-    setMsg('Isi qty diterima per palet, lalu simpan.', 'ok');
-  }
-  $('thead').innerHTML = thead; $('tabel').innerHTML = tbody;
-}
-function hitungSelisih(row, muat) {
-  var v = parseFloat($('in_' + row).value); var cell = $('sel_' + row);
-  if (isNaN(v)) { cell.textContent = '-'; cell.className = ''; return; }
-  var s = v - muat; cell.textContent = (s > 0 ? '+' : '') + fmtN(s);
-  cell.className = s === 0 ? '' : (s > 0 ? 'plus' : 'minus');
-}
-function simpanTerima() {
-  var nama = $('fNama').value.trim();
-  if (!nama) { setMsg('Nama penerima belum diisi', 'bad'); return; }
-  var items = itemsAktif.map(function (it) { return { row: it.row, terima: $('in_' + it.row).value }; });
-  if (items.some(function (x) { return x.terima === ''; })) { setMsg('Isi qty diterima untuk semua palet', 'bad'); return; }
-  var payload = { _app: 'kitirterima', kitir: kitirAktif, tanggal: hariIni(), jam: jamHM(), nama: nama, items: items };
-  $('btnSimpan').disabled = true; setMsg('Menyimpan...', '');
-  api({ action: 'save', payload: JSON.stringify(payload) }).then(function (res) {
-    $('btnSimpan').disabled = false;
-    if (res && res.ok) { cariKitir(kitirAktif); setMsg('✅ Konfirmasi terima tersimpan.', 'ok'); }
-    else { setMsg('❌ Gagal: ' + ((res && res.error) || 'tidak diketahui'), 'bad'); }
-  }).catch(function (e) { $('btnSimpan').disabled = false; setMsg('❌ Gagal: ' + e.message, 'bad'); });
-}
-function kosongkanTerima() {
-  kitirAktif = null; itemsAktif = [];
-  $('fKitir').value = ''; $('scanInfo').textContent = ''; $('area').style.display = 'none';
-  $('btnSimpan').disabled = false; setMsg('Siap untuk kitir berikutnya.', 'ok');
-}
-function terimaShareWa() {
-  var it = itemsAktif;
-  if (!it.length) { setMsg('Belum ada data kitir.', 'bad'); return; }
-  var t = '📦 TERIMA BARANG\nNo. Kitir: ' + kitirAktif + '\nTujuan: ' + (it[0].tujuan || '-') + '\n';
-  it.forEach(function (x) {
-    var sel = Number(x.selisih) || 0;
-    t += '- ' + x.palet + ' | ' + x.produk + ' | Muat ' + fmtN(x.muatAwal) + ' | Terima ' + fmtN(x.terima) + ' | Selisih ' + (sel > 0 ? '+' : '') + fmtN(sel) + ' | ' + x.status + '\n';
+function muatPesan(){
+  var tgl=document.getElementById('fTanggal').value||tanggalHariIni();
+  var teks="🚚 MUAT BARANG\n"+
+    "Tanggal: "+fmtTglIndo(tgl)+"\n"+
+    "Tujuan: "+(paletSesi.length?paletSesi[0].tujuan:'-')+"\n"+
+    "----------------------\n";
+  var totalQty=0;
+  paletSesi.forEach(function(p,i){
+    totalQty+=Number(p.qty)||0;
+    teks+=(i+1)+". "+p.palet+" | "+p.produk+" | Qty "+p.qty+"\n";
   });
-  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  teks+="----------------------\n"+
+    "Jumlah muatan: "+paletSesi.length+"\n"+
+    "Total qty: "+totalQty+"\n";
+  if(muatLast && muatLast.namaMuat) teks+="Operator Muat: "+muatLast.namaMuat+"\n";
+  return teks;
 }
-function bukaScan() {
-  $('scanModal').style.display = 'block';
-  html5QrCode = new Html5Qrcode('reader');
-  html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 120 } },
-    function (decoded) { tutupScan(); $('fKitir').value = String(decoded).trim(); cariKitir(decoded); }, function () {})
-    .catch(function (e) { $('scanModal').style.display = 'none'; html5QrCode = null; setMsg('Kamera gagal dibuka: ' + e, 'bad'); });
+function muatShareWa(){
+  if(!paletSesi.length){ setMsg('Belum ada muatan di sesi ini','bad'); return; }
+  window.open("https://wa.me/?text="+encodeURIComponent(muatPesan()),"_blank");
 }
-function tutupScan() {
-  $('scanModal').style.display = 'none';
-  if (html5QrCode) { html5QrCode.stop().then(function () { html5QrCode.clear(); }).catch(function () {}); html5QrCode = null; }
+
+// Share ulang rincian kitir yang sedang tampil (bisa setelah cetak ulang)
+function kitirPesan(){
+  var tujuan=(kitirItems[0]&&kitirItems[0].tujuan)||(paletSesi.length?paletSesi[0].tujuan:'-');
+  var teks="🚚 KITIR MUAT\n"+
+    "No. Kitir: "+kitirAktif+"\n"+
+    "Tujuan: "+tujuan+"\n"+
+    "----------------------\n";
+  var totalQty=0;
+  kitirItems.forEach(function(it,i){
+    totalQty+=Number(it.qty)||0;
+    teks+=(i+1)+". "+it.palet+" | "+it.produk+" | Qty "+it.qty+"\n";
+  });
+  teks+="----------------------\n"+
+    "Jumlah muatan: "+kitirItems.length+"\n"+
+    "Total qty: "+totalQty+"\n";
+  return teks;
 }
-$('pin').focus();
+function kitirShareWa(){
+  if(!kitirAktif || !kitirItems.length){ setMsg('Belum ada kitir yang ditampilkan.','bad'); return; }
+  window.open("https://wa.me/?text="+encodeURIComponent(kitirPesan()),"_blank");
+}
+
+function muatKosongkan(){
+  muatLast=null;
+  muatPilihNull();
+  ['fShift','fNamaMuat','fManual','fQty','fTujuan','fKet'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('fTanggal').value=tanggalHariIni();
+  document.getElementById('scanInfo').textContent='';
+  document.getElementById('btnShare').disabled=true;
+  muatKunci(false);
+  document.getElementById('btnSave').disabled=false;
+  setMsg('Form dikosongkan. Scan palet untuk input berikutnya.','ok');
+}
+
+/* ================= KITIR ================= */
+
+function kitirSimpanLokal(){
+  try{ localStorage.setItem(SESI_KEY, JSON.stringify({sesi:paletSesi, kitir:kitirAktif, items:kitirItems})); }catch(e){}
+}
+function kitirMuatLokal(){
+  try{
+    var s=JSON.parse(localStorage.getItem(SESI_KEY)||'null');
+    if(s){ paletSesi=s.sesi||[]; kitirAktif=s.kitir||null; kitirItems=s.items||[]; }
+  }catch(e){}
+}
+
+function kitirRenderSesi(){
+  var info=document.getElementById('sesiInfo');
+  var tabel=document.getElementById('sesiTabel');
+  var rowAwal=document.getElementById('rowAwal');
+
+  if(kitirAktif){
+    info.textContent='Kitir sudah dibuat. Cek rincian, lalu Cetak Kitir atau Share WA Kitir.';
+    tabel.innerHTML='';
+    rowAwal.style.display='none';
+    document.getElementById('btnCetak').style.display='block';
+    document.getElementById('btnShareKitir').style.display=kitirItems.length?'block':'none';
+    document.getElementById('btnSesiBaru').style.display='block';
+    return;
+  }
+
+  rowAwal.style.display='flex';
+  document.getElementById('btnCetak').style.display='none';
+  document.getElementById('btnShareKitir').style.display='none';
+  document.getElementById('btnSesiBaru').style.display='none';
+  document.getElementById('rincianKitir').innerHTML='';
+
+  if(!paletSesi.length){
+    info.textContent='Belum ada muatan di sesi ini.';
+    tabel.innerHTML='';
+    document.getElementById('btnSelesai').disabled=true;
+    return;
+  }
+
+  var totalQty=0;
+  var html='<table><tr><th>Palet</th><th>TF</th><th>Produk</th><th>Qty</th></tr>';
+  paletSesi.forEach(function(p){
+    totalQty+=Number(p.qty)||0;
+    html+='<tr><td>'+esc(p.palet)+'</td><td>'+esc(p.tf)+'</td><td>'+esc(p.produk)+'</td><td>'+esc(p.qty)+'</td></tr>';
+  });
+  html+='<tr class="tot"><td colspan="3">Total '+paletSesi.length+' muatan</td><td>'+totalQty+'</td></tr></table>';
+  info.textContent='Tujuan: '+paletSesi[0].tujuan;
+  tabel.innerHTML=html;
+  document.getElementById('btnSelesai').disabled=false;
+}
+
+function kitirTambahMuatan(){
+  if(kitirAktif){ setMsg('Kitir sudah dibuat. Mulai sesi baru dulu.','bad'); return; }
+  muatKosongkan();
+  window.scrollTo({top:0,behavior:'smooth'});
+  setMsg('Siap untuk muatan berikutnya. Scan palet.','ok');
+}
+
+async function kitirSelesaiMuat(){
+  if(kitirAktif){ setMsg('Kitir sudah dibuat. Cetak atau mulai sesi baru.','bad'); return; }
+  if(!paletSesi.length){ setMsg('Belum ada muatan di sesi ini.','bad'); return; }
+
+  var tgl=document.getElementById('fTanggal').value||tanggalHariIni();
+  var uniqPalet=[];
+  paletSesi.forEach(function(p){ if(uniqPalet.indexOf(p.palet)===-1) uniqPalet.push(p.palet); });
+  var payload={_app:'kitirbuat', tanggal:tgl, palets:uniqPalet};
+
+  document.getElementById('btnSelesai').disabled=true;
+  setMsg('Membuat kitir...','');
+
+  var r;
+  try{
+    var res=await fetch(WEBAPP_URL+'?action=save&payload='+encodeURIComponent(JSON.stringify(payload)));
+    r=await res.json();
+  }catch(e){
+    document.getElementById('btnSelesai').disabled=false;
+    setMsg('Gagal membuat kitir: '+e.message,'bad'); return;
+  }
+
+  if(!r.ok){
+    document.getElementById('btnSelesai').disabled=false;
+    setMsg('❌ '+r.error,'bad'); return;
+  }
+
+  kitirAktif=r.kitir;
+  kitirTampilRincian(r.kitir, r.items);
+  document.getElementById('sesiTabel').innerHTML='';
+  kitirRenderSesi();
+  setMsg('Kitir '+r.kitir+' dibuat. Cek rincian, lalu Cetak Kitir.','ok');
+}
+
+function kitirTampilRincian(kitir, items){
+  kitirItems=items||[];
+  kitirSimpanLokal();
+  var totalQty=0;
+  var html='<div class="noKit">No. Kitir: '+esc(kitir)+'</div><table><tr><th>Palet</th><th>TF</th><th>Produk</th><th>Qty</th></tr>';
+  kitirItems.forEach(function(it){
+    totalQty+=Number(it.qty)||0;
+    html+='<tr><td>'+esc(it.palet)+'</td><td>'+esc(it.tf)+'</td><td>'+esc(it.produk)+'</td><td>'+esc(it.qty)+'</td></tr>';
+  });
+  html+='<tr class="tot"><td colspan="3">Total '+kitirItems.length+' muatan</td><td>'+totalQty+'</td></tr></table>';
+  document.getElementById('rincianKitir').innerHTML=html;
+}
+
+async function kitirCariLama(){
+  var kode=document.getElementById('fKitirCari').value.trim().toUpperCase();
+  if(!kode){ setMsg('Ketik No. Kitir dulu.','bad'); return; }
+  if(kitirAktif){ setMsg('Selesaikan atau mulai sesi baru dulu sebelum mencari kitir lama.','bad'); return; }
+
+  setMsg('Mencari '+kode+'...','');
+  try{
+    var res=await fetch(WEBAPP_URL+'?action=kitirCari&kitir='+encodeURIComponent(kode));
+    var r=await res.json();
+    if(!r.ok){ setMsg('❌ '+r.error,'bad'); return; }
+    kitirAktif=r.kitir;
+    kitirTampilRincian(r.kitir, r.items);
+    document.getElementById('sesiTabel').innerHTML='';
+    kitirRenderSesi();
+    setMsg('Kitir '+r.kitir+' ditemukan. Tekan Cetak Kitir atau Share WA Kitir.','ok');
+  }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
+}
+
+function kitirCetak(){
+  if(!kitirAktif){ setMsg('Belum ada kitir.','bad'); return; }
+  JsBarcode('#barcodeKitir', kitirAktif, {format:'CODE128', width:2, height:70, displayValue:false});
+  document.getElementById('kitirNoTampil').textContent=kitirAktif;
+  window.print();
+}
+
+function kitirSesiBaru(){
+  if(!kitirAktif && !paletSesi.length) return;
+  if(!confirm('Mulai sesi baru? Daftar muatan dan kitir ini akan dikosongkan.')) return;
+  paletSesi=[];
+  kitirAktif=null;
+  kitirItems=[];
+  try{ localStorage.removeItem(SESI_KEY); }catch(e){}
+  document.getElementById('kitirNoTampil').textContent='';
+  document.getElementById('rincianKitir').innerHTML='';
+  kitirRenderSesi();
+  setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
+}
+
+document.getElementById('fTanggal').value=tanggalHariIni();
+kitirMuatLokal();
+kitirRenderSesi();
+if(kitirAktif && kitirItems.length){ kitirTampilRincian(kitirAktif, kitirItems); }
 </script>
 </body>
 </html>
