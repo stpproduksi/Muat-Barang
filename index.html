@@ -114,17 +114,18 @@ if ('serviceWorker' in navigator) {
       <label>Keterangan</label>
       <input id="mKet" placeholder="opsional">
       <button class="btn" style="background:#0f766e" id="mSaveSementara" onclick="mSimpanSementara()">+ Tambah Muatan / Simpan Sementara</button>
-      <button class="btn g" id="mSave" onclick="mSimpanSelesai()">✅ Selesai & Simpan Kitir</button>
     </div>
     <button class="btn o" onclick="mKosongkan()">Kosongkan Form</button>
     <div id="mMsg" style="margin-top:8px;font-size:13px"></div>
 
     <!-- DAFTAR KITIR JALAN -->
     <div id="mDaftarBox" class="card" style="display:none">
-      <b>Kitir Jalan: <span id="mDaftarKitir">-</span></b>
-      <div id="mDaftarIsi" style="font-size:13px;margin-top:6px"></div>
-      <div id="mDaftarTotal" style="font-size:13px;font-weight:bold;margin-top:6px"></div>
-    </div>
+  <b>Kitir Jalan: <span id="mDaftarKitir">-</span></b>
+  <div id="mDaftarIsi" style="font-size:13px;margin-top:6px"></div>
+  <div id="mDaftarTotal" style="font-size:13px;font-weight:bold;margin-top:6px"></div>
+  <button class="btn g" id="mSave" onclick="mSimpanSelesai()">✅ Selesai & Simpan Kitir</button>
+  <div style="font-size:12px;color:#5B6472;margin-top:6px">Klik ini kalau sudah tidak ada palet lagi yang mau dimuat ke Kitir ini.</div>
+</div>
 
     <!-- HASIL SELESAI -->
     <div id="mHasilBox" class="card" style="display:none;background:#f9fff9">
@@ -319,10 +320,10 @@ function mSimpan(mode){
 }
 function mSimpanSementara(){ mSimpan('sementara'); }
 function mSimpanSelesai(){
-  // Kalau belum ada palet di kitir jalan, anggap 1 palet terakhir ini yang diselesaikan
-  if(!muatItems.length && mItem){ mSimpan('selesai'); return; }
-  if(!muatItems.length){ mMsg('Belum ada palet di kitir ini. Scan & Simpan Sementara dulu.','bad'); return; }
-  // Kitir sudah tersimpan semua, tinggal tutup
+  if(!muatItems.length){
+    mMsg('Belum ada palet yang dimuat. Scan palet lalu klik Simpan Sementara dulu.','bad');
+    return;
+  }
   var no=muatInfo.kitir;
   muatKitir=null;
   $('mTujuan').disabled=false; $('mTujuan').value='';
@@ -331,6 +332,8 @@ function mSimpanSelesai(){
   $('mHasilIsi').textContent=muatItems.length+' palet | '+fmtN(tot)+' Box | Tujuan: '+muatInfo.tujuan+' | Nama: '+muatInfo.nama;
   $('mHasilBox').style.display='block';
   $('mDaftarBox').style.display='none';
+  $('mForm').style.display='none';
+  $('mInfo').style.display='none';
   mMsg('✅ Kitir '+no+' selesai. Bisa Share WA & Cetak Kitir.','ok');
 }
 function mKitirBaru(){
@@ -346,6 +349,7 @@ function mKosongkan() {
   $('mInfo').style.display = 'none'; $('mForm').style.display = 'none';
   $('mShift').value = ''; $('mTgl').value = hariIni();
   mMsg('Form dikosongkan.', 'ok');
+  if(!muatKitir) $('mForm').style.display='none';
 }
 /* ===== SHARE WA MUAT ===== */
 function mShareWaMuat(){
