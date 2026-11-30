@@ -59,33 +59,12 @@
   #btnSesiBaru{background:#fff;color:var(--mute);border:1px solid var(--line);display:none;}
   #rincianKitir{margin-top:6px;}
 
-  /* ===== AREA CETAK - SAMA SEPERTI EXT ===== */
-  #kitirPrintArea{display:none;}
-  .kitir{width:54mm;margin:0;font-family:'Roboto Mono',monospace;color:#000;padding:0;}
-  .kitir .brand{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.08em;}
-  .kitir .judul{text-align:center;font-size:11.5px;font-weight:700;margin:1px 0 3px;}
-  .kitir .tag{text-align:center;font-size:11px;font-weight:700;}
-  .kitir hr{border:none;border-top:1px dashed #000;margin:3px 0;}
-  .kitir .ref{text-align:center;font-size:11px;font-weight:700;margin:1px 0 3px;word-break:break-word;}
-  .kitir .nama{text-align:center;font-size:12px;font-weight:700;margin:3px 0;word-break:break-word;}
-  .kitir .berat-wrap{text-align:center;margin:4px 0;}
-  .kitir .berat-wrap .lbl{font-size:8.5px;letter-spacing:.08em;}
-  .kitir .berat-wrap .val{font-size:20px;font-weight:700;line-height:1.1;}
-  .kitir .rute{text-align:center;font-size:14px;font-weight:700;margin:3px 0;}
-  .kitir .foot{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:3px;}
-  .kitir .barcode-wrap{text-align:center;margin-top:5px;}
-  .kitir .barcode-wrap svg{max-width:52mm;height:24mm;}
-  .kitir .list{font-size:11px;font-weight:400;}
-  .kitir .list table{width:100%;border-collapse:collapse;font-size:11px;}
-  .kitir .list th,.kitir .list td{padding:2px 0;text-align:left;vertical-align:top;}
-  .kitir .list td.num{text-align:right;}
-  .kitir .list tr.tot td{font-weight:700;border-top:1px dashed #000;padding-top:3px;}
+  /* Area cetak: hanya tampil saat print */
+  #kitirPrint{display:none;text-align:center;padding:20px;}
 
   @media print{
-    body *{visibility:hidden;}
-    #kitirPrintArea, #kitirPrintArea *{visibility:visible;}
-    #kitirPrintArea{display:block;position:absolute;top:0;left:0;}
-    @page{size:58mm auto;margin:0;}
+    body > *:not(#kitirPrint){display:none !important;}
+    #kitirPrint{display:block !important;}
   }
 </style>
 </head>
@@ -166,23 +145,10 @@
   <button id="btnSesiBaru" class="btn" onclick="kitirSesiBaru()">Selesai &amp; Mulai Sesi Baru</button>
 </div>
 
-<!-- AREA CETAK: FORMAT SAMA SEPERTI EXT -->
-<div id="kitirPrintArea">
-  <div class="kitir">
-    <div class="brand">STP</div>
-    <div class="judul">KITIR MUAT</div>
-    <div class="tag" id="pTag"></div>
-    <div class="ref" id="pKitir">No. Kitir: -</div>
-    <hr>
-    <div class="nama" id="pTujuan">-</div>
-    <div class="list" id="pList"></div>
-    <div class="berat-wrap"><div class="lbl">TOTAL QTY</div><div class="val" id="pTotal">-</div></div>
-    <div class="rute" id="pRute">-</div>
-    <hr>
-    <div class="foot"><span id="pTanggal">-</span><span id="pShift">-</span></div>
-    <div class="foot"><span>Operator:</span><span id="pNama">-</span></div>
-    <div class="barcode-wrap"><svg id="pBarcode"></svg></div>
-  </div>
+<!-- AREA CETAK: barcode dan No. Kitir saja -->
+<div id="kitirPrint">
+  <svg id="barcodeKitir"></svg>
+  <div id="kitirNoTampil" style="font-size:22px;font-weight:700;margin-top:6px;"></div>
 </div>
 
 <div id="scanModal"><div id="scanBox">
@@ -200,7 +166,7 @@ var html5QrCode=null;
 
 var paletSesi=[];
 var kitirAktif=null;
-var kitirItems=[];
+var kitirItems=[];   // rincian kitir yang sedang tampil (dari server), dipakai untuk cetak dan share ulang
 var SESI_KEY='muatSesiKitir';
 
 function setMsg(t,c){ var m=document.getElementById('msg'); m.textContent=t; m.className=c||''; }
@@ -356,6 +322,7 @@ function muatShareWa(){
   window.open("https://wa.me/?text="+encodeURIComponent(muatPesan()),"_blank");
 }
 
+// Share ulang rincian kitir yang sedang tampil (bisa setelah cetak ulang)
 function kitirPesan(){
   var tujuan=(kitirItems[0]&&kitirItems[0].tujuan)||(paletSesi.length?paletSesi[0].tujuan:'-');
   var teks="🚚 KITIR MUAT\n"+
@@ -512,40 +479,11 @@ async function kitirCariLama(){
   }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
 }
 
-/* ===== PRINT ALA EXT - HANYA BAGIAN INI YANG DIUBAH ===== */
-function kitirIsiPreview(){
-  var tujuan=(kitirItems[0]&&kitirItems[0].tujuan)||(paletSesi.length?paletSesi[0].tujuan:'-');
-  var tgl=document.getElementById('fTanggal').value||tanggalHariIni();
-  var shift=document.getElementById('fShift').value||'-';
-  var nama=(muatLast&&muatLast.namaMuat)||document.getElementById('fNamaMuat').value.trim()||'-';
-  var totalQty=0;
-  var listHtml='<table><tr><th>Palet</th><th>Produk</th><th class="num">Qty</th></tr>';
-  kitirItems.forEach(function(it){
-    totalQty+=Number(it.qty)||0;
-    listHtml+='<tr><td>'+esc(it.palet)+'</td><td>'+esc(it.produk)+'</td><td class="num">'+esc(it.qty)+'</td></tr>';
-  });
-  listHtml+='<tr class="tot"><td colspan="2">Total '+kitirItems.length+' muatan</td><td class="num">'+totalQty+'</td></tr></table>';
-  document.getElementById('pTag').textContent='';
-  document.getElementById('pKitir').textContent='No. Kitir: '+kitirAktif;
-  document.getElementById('pTujuan').textContent=tujuan;
-  document.getElementById('pList').innerHTML=listHtml;
-  document.getElementById('pTotal').textContent=totalQty;
-  document.getElementById('pRute').textContent='MUAT → '+tujuan;
-  document.getElementById('pTanggal').textContent=fmtTglIndo(tgl)+' '+jamSekarang();
-  document.getElementById('pShift').textContent='SHIFT '+shift;
-  document.getElementById('pNama').textContent=nama;
-  try{
-    JsBarcode('#pBarcode', String(kitirAktif), {format:'CODE128', width:1.6, height:55, displayValue:true, fontSize:11, margin:2});
-  }catch(e){
-    document.getElementById('pBarcode').innerHTML='';
-  }
-}
-
 function kitirCetak(){
   if(!kitirAktif){ setMsg('Belum ada kitir.','bad'); return; }
-  if(!kitirItems.length){ setMsg('Belum ada rincian kitir.','bad'); return; }
-  kitirIsiPreview();
-  setTimeout(function(){ window.print(); }, 300);
+  JsBarcode('#barcodeKitir', kitirAktif, {format:'CODE128', width:2, height:70, displayValue:false});
+  document.getElementById('kitirNoTampil').textContent=kitirAktif;
+  window.print();
 }
 
 function kitirSesiBaru(){
@@ -555,6 +493,7 @@ function kitirSesiBaru(){
   kitirAktif=null;
   kitirItems=[];
   try{ localStorage.removeItem(SESI_KEY); }catch(e){}
+  document.getElementById('kitirNoTampil').textContent='';
   document.getElementById('rincianKitir').innerHTML='';
   kitirRenderSesi();
   setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
