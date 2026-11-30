@@ -59,12 +59,18 @@
   #btnSesiBaru{background:#fff;color:var(--mute);border:1px solid var(--line);display:none;}
   #rincianKitir{margin-top:6px;}
 
-  /* Area cetak: hanya tampil saat print */
-  #kitirPrint{display:none;text-align:center;padding:20px;}
+  /* ===== FORMAT PRINTER SAMA SEPERTI EXT - ISI PRINT TETAP BARCODE SAJA ===== */
+  #kitirPrintArea{display:none;}
+  .kitir{width:54mm;margin:0;font-family:'Roboto Mono',monospace;color:#000;padding:0;text-align:center;}
+  .kitir .ref{text-align:center;font-size:22px;font-weight:700;margin:6px 0 0;word-break:break-word;}
+  .kitir .barcode-wrap{text-align:center;margin-top:5px;}
+  .kitir .barcode-wrap svg{max-width:52mm;height:24mm;}
 
   @media print{
-    body > *:not(#kitirPrint){display:none !important;}
-    #kitirPrint{display:block !important;}
+    body *{visibility:hidden;}
+    #kitirPrintArea, #kitirPrintArea *{visibility:visible;}
+    #kitirPrintArea{display:block;position:absolute;top:0;left:0;}
+    @page{size:58mm auto;margin:0;}
   }
 </style>
 </head>
@@ -145,10 +151,12 @@
   <button id="btnSesiBaru" class="btn" onclick="kitirSesiBaru()">Selesai &amp; Mulai Sesi Baru</button>
 </div>
 
-<!-- AREA CETAK: barcode dan No. Kitir saja -->
-<div id="kitirPrint">
-  <svg id="barcodeKitir"></svg>
-  <div id="kitirNoTampil" style="font-size:22px;font-weight:700;margin-top:6px;"></div>
+<!-- AREA CETAK: ISI TETAP SAMA SEPERTI AWAL - CUMA BARCODE + NO. KITIR -->
+<div id="kitirPrintArea">
+  <div class="kitir">
+    <div class="barcode-wrap"><svg id="pBarcode"></svg></div>
+    <div class="ref" id="pKitir"></div>
+  </div>
 </div>
 
 <div id="scanModal"><div id="scanBox">
@@ -166,7 +174,7 @@ var html5QrCode=null;
 
 var paletSesi=[];
 var kitirAktif=null;
-var kitirItems=[];   // rincian kitir yang sedang tampil (dari server), dipakai untuk cetak dan share ulang
+var kitirItems=[];
 var SESI_KEY='muatSesiKitir';
 
 function setMsg(t,c){ var m=document.getElementById('msg'); m.textContent=t; m.className=c||''; }
@@ -322,7 +330,6 @@ function muatShareWa(){
   window.open("https://wa.me/?text="+encodeURIComponent(muatPesan()),"_blank");
 }
 
-// Share ulang rincian kitir yang sedang tampil (bisa setelah cetak ulang)
 function kitirPesan(){
   var tujuan=(kitirItems[0]&&kitirItems[0].tujuan)||(paletSesi.length?paletSesi[0].tujuan:'-');
   var teks="🚚 KITIR MUAT\n"+
@@ -479,11 +486,16 @@ async function kitirCariLama(){
   }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
 }
 
+/* ===== CETAK: ISI TETAP BARCODE SAJA, FORMAT PRINTER PAKAI EXT ===== */
 function kitirCetak(){
   if(!kitirAktif){ setMsg('Belum ada kitir.','bad'); return; }
-  JsBarcode('#barcodeKitir', kitirAktif, {format:'CODE128', width:2, height:70, displayValue:false});
-  document.getElementById('kitirNoTampil').textContent=kitirAktif;
-  window.print();
+  try{
+    JsBarcode('#pBarcode', String(kitirAktif), {format:'CODE128', width:1.6, height:55, displayValue:true, fontSize:11, margin:2});
+  }catch(e){
+    document.getElementById('pBarcode').innerHTML='';
+  }
+  document.getElementById('pKitir').textContent=kitirAktif;
+  setTimeout(function(){ window.print(); }, 300);
 }
 
 function kitirSesiBaru(){
@@ -493,7 +505,7 @@ function kitirSesiBaru(){
   kitirAktif=null;
   kitirItems=[];
   try{ localStorage.removeItem(SESI_KEY); }catch(e){}
-  document.getElementById('kitirNoTampil').textContent='';
+  document.getElementById('pKitir').textContent='';
   document.getElementById('rincianKitir').innerHTML='';
   kitirRenderSesi();
   setMsg('Sesi baru dimulai. Lanjut muat palet berikutnya.','ok');
