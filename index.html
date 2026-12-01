@@ -54,12 +54,13 @@
   .btnRow .btn{margin-top:8px;}
   #btnTambah{background:#fff;color:var(--accent);border:1px solid var(--accent);}
   #btnSelesai{background:#7C3AED;}
+  #btnPrinterKitir{background:#0F766E;display:none;}
   #btnCetak{background:var(--accent);display:none;}
   #btnShareKitir{background:#25D366;display:none;}
   #btnSesiBaru{background:#fff;color:var(--mute);border:1px solid var(--line);display:none;}
   #rincianKitir{margin-top:6px;}
 
-  /* ===== FORMAT PRINTER SAMA SEPERTI EXT - ISI PRINT TETAP BARCODE SAJA ===== */
+  /* ===== FORMAT PRINTER SAMA SEPERTI EXT - FALLBACK JIKA BLUETOOTH TIDAK ADA ===== */
   #kitirPrintArea{display:none;}
   .kitir{width:54mm;margin:0;font-family:'Roboto Mono',monospace;color:#000;padding:0;text-align:center;}
   .kitir .ref{text-align:center;font-size:22px;font-weight:700;margin:6px 0 0;word-break:break-word;}
@@ -146,12 +147,13 @@
   </div>
 
   <div id="rincianKitir"></div>
+  <button id="btnPrinterKitir" class="btn" onclick="pilihPrinter()">🔵 Pilih Printer Bluetooth</button>
   <button id="btnCetak" class="btn" onclick="kitirCetak()">Cetak Kitir</button>
   <button id="btnShareKitir" class="btn" onclick="kitirShareWa()">Share WA Kitir</button>
   <button id="btnSesiBaru" class="btn" onclick="kitirSesiBaru()">Selesai &amp; Mulai Sesi Baru</button>
 </div>
 
-<!-- AREA CETAK: ISI TETAP SAMA SEPERTI AWAL - CUMA BARCODE + NO. KITIR -->
+<!-- AREA CETAK FALLBACK: ISI TETAP SAMA SEPERTI AWAL - CUMA BARCODE + NO. KITIR -->
 <div id="kitirPrintArea">
   <div class="kitir">
     <div class="barcode-wrap"><svg id="pBarcode"></svg></div>
@@ -384,6 +386,7 @@ function kitirRenderSesi(){
     info.textContent='Kitir sudah dibuat. Cek rincian, lalu Cetak Kitir atau Share WA Kitir.';
     tabel.innerHTML='';
     rowAwal.style.display='none';
+    document.getElementById('btnPrinterKitir').style.display='block';
     document.getElementById('btnCetak').style.display='block';
     document.getElementById('btnShareKitir').style.display=kitirItems.length?'block':'none';
     document.getElementById('btnSesiBaru').style.display='block';
@@ -391,6 +394,7 @@ function kitirRenderSesi(){
   }
 
   rowAwal.style.display='flex';
+  document.getElementById('btnPrinterKitir').style.display='none';
   document.getElementById('btnCetak').style.display='none';
   document.getElementById('btnShareKitir').style.display='none';
   document.getElementById('btnSesiBaru').style.display='none';
@@ -486,16 +490,141 @@ async function kitirCariLama(){
   }catch(e){ setMsg('Gagal mencari: '+e.message,'bad'); }
 }
 
-/* ===== CETAK: ISI TETAP BARCODE SAJA, FORMAT PRINTER PAKAI EXT ===== */
-function kitirCetak(){
-  if(!kitirAktif){ setMsg('Belum ada kitir.','bad'); return; }
+/* ===== PRINT SAMA SEPERTI EXT: BLUETOOTH LANGSUNG, BUKAN RawBT / window.print ===== */
+/* Copy persis dari EXT: pilihPrinter, autoSambungPrinter, buildPrintBytes, kirimKePrinter */
+/* Bedanya hanya isi: Muat tetap cuma barcode + No. Kitir saja, tanpa rincian */
+
+var printerDevice = null;
+var printerCharacteristic = null;
+
+async function pilihPrinter(){
+  if(!navigator.bluetooth){
+    setMsg('HP / browser ini tidak dukung Web Bluetooth. Buka lewat Chrome Android.','bad');
+    return;
+  }
   try{
-    JsBarcode('#pBarcode', String(kitirAktif), {format:'CODE128', width:1.6, height:55, displayValue:true, fontSize:11, margin:2});
+    setMsg('Mencari printer...','');
+    printerDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb']
+    });
+    var server = await printerDevice.gatt.connect();
+    var services = await server.getPrimaryServices();
+    printerCharacteristic = null;
+    for(var s of services){
+      var chars = await s.getCharacteristics();
+      for(var c of chars){
+        if(c.properties.write || c.properties.writeWithoutResponse){
+          printerCharacteristic = c;
+          break;
+        }
+      }
+      if(printerCharacteristic) break;
+    }
+    if(!printerCharacteristic) throw new Error('Characteristic print tidak ketemu di printer ini');
+    printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
+    setMsg('Printer tersambung: ' + printerDevice.name,'ok');
+  }catch(e){
+    setMsg('Gagal pilih printer: ' + e.message,'bad');
+  }
+}
+
+async function autoSambungPrinter(){
+  try{
+    if(!navigator.bluetooth || !navigator.bluetooth.getDevices) return false;
+    var devices = await navigator.bluetooth.getDevices();
+    if(!devices.length) return false;
+    printerDevice = devices[0];
+    var server = await printerDevice.gatt.connect();
+    var services = await server.getPrimaryServices();
+    printerCharacteristic = null;
+    for(var s of services){
+      var chars = await s.getCharacteristics();
+      for(var c of chars){
+        if(c.properties.write || c.properties.writeWithoutResponse){
+          printerCharacteristic = c;
+          break;
+        }
+      }
+      if(printerCharacteristic) break;
+    }
+    if(printerCharacteristic){
+      printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
+      setMsg('Printer otomatis tersambung: ' + printerDevice.name,'ok');
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+function buildPrintBytes(kitir){
+  var enc = new TextEncoder();
+  var parts = [];
+  function raw(){ parts.push(new Uint8Array(Array.prototype.slice.call(arguments))); }
+  function txt(s){ parts.push(enc.encode(s)); }
+  var cs = String(kitir).trim();
+
+  // Reset printer - sama seperti EXT
+  raw(0x1B,0x40);
+
+  // ----- BARCODE SAJA, SAMA SEPERTI HASIL PRINT AWAL MUAT -----
+  // Rata tengah, persis seperti bagian barcode di EXT
+  raw(0x1B,0x61,0x01);
+  raw(0x1D,0x68,50);          // tinggi barcode
+  raw(0x1D,0x77,3);           // lebar modul
+  raw(0x1D,0x48,2);           // angka di bawah barcode
+  raw(0x1D,0x6B,0x49, cs.length);
+  txt(cs);
+  raw(0x00);
+  raw(0x1B,0x61,0x00);
+  txt('\n\n\n\n');
+
+  var len = 0;
+  parts.forEach(function(p){ len += p.length; });
+  var out = new Uint8Array(len);
+  var pos = 0;
+  parts.forEach(function(p){ out.set(p, pos); pos += p.length; });
+  return out;
+}
+
+async function kirimKePrinter(kitir){
+  if(!printerCharacteristic){
+    await autoSambungPrinter();
+  }
+  if(printerCharacteristic && printerDevice && printerDevice.gatt.connected){
+    try{
+      var bytes = buildPrintBytes(kitir);
+      for(var i=0;i<bytes.length;i+=20){
+        await printerCharacteristic.writeValueWithoutResponse(bytes.slice(i, i+20));
+        await new Promise(function(r){ setTimeout(r, 30); });
+      }
+      setMsg('Terkirim ke printer.','ok');
+      return;
+    }catch(e){
+      setMsg('Gagal print: ' + e.message + ' - Pilih printer lagi.','bad');
+      printerCharacteristic = null;
+      return;
+    }
+  }
+  if(navigator.bluetooth){
+    setMsg('Pilih printer dulu di tombol biru.','bad');
+    await pilihPrinter();
+    if(printerCharacteristic){ kirimKePrinter(kitir); }
+    return;
+  }
+  // Fallback kalau tidak ada bluetooth - sama seperti EXT
+  try{
+    JsBarcode('#pBarcode', String(kitir), {format:'CODE128', width:1.6, height:55, displayValue:true, fontSize:11, margin:2});
   }catch(e){
     document.getElementById('pBarcode').innerHTML='';
   }
-  document.getElementById('pKitir').textContent=kitirAktif;
+  document.getElementById('pKitir').textContent=kitir;
   setTimeout(function(){ window.print(); }, 300);
+}
+
+function kitirCetak(){
+  if(!kitirAktif){ setMsg('Belum ada kitir.','bad'); return; }
+  kirimKePrinter(kitirAktif);
 }
 
 function kitirSesiBaru(){
