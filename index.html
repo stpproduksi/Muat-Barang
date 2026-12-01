@@ -567,19 +567,20 @@ function buildPrintBytes(kitir){
   // Reset printer - sama seperti EXT
   raw(0x1B,0x40);
 
-  // ----- BARCODE -----
-  // Rata tengah, persis seperti bagian barcode di EXT
+  // ----- BARCODE CODE128-B -----
+  // Rata tengah
   raw(0x1B,0x61,0x01);
   raw(0x1D,0x68,50);          // tinggi barcode
-  raw(0x1D,0x77,3);           // lebar modul
-  raw(0x1D,0x48,0);           // HRI dimatikan, tulisan dikirim manual di bawah
-  raw(0x1D,0x6B,0x49, cs.length);
+  raw(0x1D,0x77,2);           // lebar modul dikecilkan biar muat 16 karakter
+  raw(0x1D,0x48,0);           // HRI mati, tulisan dikirim manual di bawah
+  // CODE128 = 73, panjang = data + 2 untuk "{B"
+  raw(0x1D,0x6B,0x49, cs.length + 2);
+  txt('{B');                  // paksa pakai Code B: huruf + angka + strip
   txt(cs);
-  raw(0x00);
+  raw(0x00);                  // penutup barcode
   txt('\n');
 
   // ----- TULISAN NO. KITIR DI BAWAH BARCODE -----
-  // Ini yang tadi hilang, sekarang dikirim sebagai teks biasa
   raw(0x1B,0x45,1);           // bold ON
   raw(0x1D,0x21,0x01);        // teks diperbesar 2x
   txt(cs + '\n');
@@ -595,7 +596,6 @@ function buildPrintBytes(kitir){
   parts.forEach(function(p){ out.set(p, pos); pos += p.length; });
   return out;
 }
-
 async function kirimKePrinter(kitir){
   if(!printerCharacteristic){
     await autoSambungPrinter();
