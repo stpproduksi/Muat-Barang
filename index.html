@@ -567,16 +567,25 @@ function buildPrintBytes(kitir){
   // Reset printer - sama seperti EXT
   raw(0x1B,0x40);
 
-  // ----- BARCODE SAJA, SAMA SEPERTI HASIL PRINT AWAL MUAT -----
+  // ----- BARCODE -----
   // Rata tengah, persis seperti bagian barcode di EXT
   raw(0x1B,0x61,0x01);
   raw(0x1D,0x68,50);          // tinggi barcode
   raw(0x1D,0x77,3);           // lebar modul
-  raw(0x1D,0x48,2);           // angka di bawah barcode
+  raw(0x1D,0x48,0);           // HRI dimatikan, tulisan dikirim manual di bawah
   raw(0x1D,0x6B,0x49, cs.length);
   txt(cs);
   raw(0x00);
-  raw(0x1B,0x61,0x00);
+  txt('\n');
+
+  // ----- TULISAN NO. KITIR DI BAWAH BARCODE -----
+  // Ini yang tadi hilang, sekarang dikirim sebagai teks biasa
+  raw(0x1B,0x45,1);           // bold ON
+  raw(0x1D,0x21,0x01);        // teks diperbesar 2x
+  txt(cs + '\n');
+  raw(0x1D,0x21,0x00);        // ukuran normal lagi
+  raw(0x1B,0x45,0);           // bold OFF
+  raw(0x1B,0x61,0x00);        // rata kiri lagi
   txt('\n\n\n\n');
 
   var len = 0;
