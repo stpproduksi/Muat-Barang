@@ -123,6 +123,7 @@
   <div class="topMenu">
     <button id="nav_muat" class="topBtn" onclick="tab('muat')">Muat Barang</button>
     <button id="nav_terima" class="topBtn" onclick="tab('terima')">Terima Barang</button>
+    <button id="nav_stokfg" class="topBtn" onclick="tab('stokfg')">Stok FG</button>
     <button class="topBtn" onclick="location.reload()">Keluar</button>
   </div>
 
@@ -238,6 +239,21 @@
   </section>
 </div>
 
+  <!-- ===================== STOK FG ===================== -->
+  <section id="stokfg" class="tab">
+    <div class="tcard">
+      <button class="btn" onclick="sfMuat()">Muat Ulang</button>
+      <div id="sfInfo" style="font-size:13px;color:var(--mute);margin:10px 0;"></div>
+      <div id="sfTotal" style="font-weight:700;margin-bottom:10px;"></div>
+      <table class="tt">
+        <thead><tr><th>Nama Barang</th><th style="text-align:right">Saldo Akhir</th></tr></thead>
+        <tbody id="sfTbody"></tbody>
+      </table>
+      <button id="sfShare" class="btn" style="background:#25D366" onclick="sfShareWa()" disabled>Share WA</button>
+      <div id="sfMsg" class="msgLine"></div>
+    </div>
+  </section>
+
 <!-- MODAL SCAN (dipakai Muat & Terima) -->
 <div id="scanModal"><div id="scanBox">
   <div style="font-weight:800;text-align:center;margin-bottom:8px;">Scan Barcode</div>
@@ -282,11 +298,12 @@ function masuk(){
   }).catch(function(e){ KEY=''; document.getElementById('login_msg').textContent='Gagal: '+e.message; });
 }
 function tab(id){
-  document.getElementById('muat').classList.toggle('on', id==='muat');
-  document.getElementById('terima').classList.toggle('on', id==='terima');
-  document.getElementById('nav_muat').classList.toggle('on', id==='muat');
-  document.getElementById('nav_terima').classList.toggle('on', id==='terima');
+  ['muat','terima','stokfg'].forEach(function(s){
+    document.getElementById(s).classList.toggle('on', id===s);
+    document.getElementById('nav_'+s).classList.toggle('on', id===s);
+  });
   if(id==='muat' && !document.getElementById('fTanggal').value) document.getElementById('fTanggal').value=tanggalHariIni();
+  if(id==='stokfg' && !sfData) sfMuat();
 }
 function tutupScanSemua(){ if(html5QrCode) muatTutupScan(); if(T_html5Qr) T_tutupScan(); document.getElementById('scanModal').style.display='none'; }
 
@@ -891,6 +908,43 @@ function T_terimaShareWa(){
   });
   window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
 }
+
+/* ===================== STOK FG ===================== */
+var sfData=null;
+function sfFmt(n){ return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2}); }
+function sfMsg(t,c){ var m=document.getElementById('sfMsg'); m.textContent=t; m.className=c||'msgLine'; }
+
+function sfMuat(){
+  sfMsg('Memuat data...','');
+  fetch(WEBAPP_URL+'?action=stokfg')
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if(!res||!res.ok){ sfMsg('❌ '+((res&&res.error)||'Gagal memuat'),'bad'); return; }
+      sfData=res;
+      document.getElementById('sfInfo').textContent='Update: '+res.hari+', '+res.tanggal+' pukul '+res.jam+' ('+res.jumlah+' barang)';
+      document.getElementById('sfTotal').textContent='Total saldo akhir: '+sfFmt(res.total);
+      document.getElementById('sfTbody').innerHTML=res.items.map(function(it){
+        return '<tr><td>'+esc(it.nama)+'</td><td style="text-align:right;font-family:\'Roboto Mono\',monospace">'+sfFmt(it.saldo)+'</td></tr>';
+      }).join('');
+      document.getElementById('sfShare').disabled=false;
+      sfMsg('','');
+    })
+    .catch(function(e){ sfMsg('❌ Gagal: '+e.message,'bad'); });
+}
+
+function sfShareWa(){
+  if(!sfData||!sfData.items.length){ sfMsg('Muat data dulu','bad'); return; }
+  var t='📦 STOK FG\n'+
+    sfData.hari+', '+sfData.tanggal+' '+sfData.jam+'\n'+
+    '----------------------\n';
+  sfData.items.forEach(function(it){
+    t+=it.nama+' : '+sfFmt(it.saldo)+'\n';
+  });
+  t+='----------------------\n'+
+    'Total : '+sfFmt(sfData.total);
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+
 </script>
 </body>
-</html>
+</html><div class="topMenu">
